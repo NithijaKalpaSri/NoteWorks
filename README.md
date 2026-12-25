@@ -1,28 +1,112 @@
 # NoteWorks
 
-An Android app that keeps PDFs, files and notes sorted into folders. Everything stays on the phone, with no account and no permissions to grant. It needs Android 9 or newer.
+A small, fast Android app that keeps your PDFs, files and notes organised in projects. Everything stays on your phone, with no account and no storage permission needed.
 
-## Using it
+![Android 9+](https://img.shields.io/badge/Android-9%2B-3DDC84?logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white)
+![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4)
 
-- **Projects** on the home screen each keep one subject together. A project has a description and holds its own folders, files and notes.
-- **Add** brings in files from the phone, writes a note, or makes a project or folder. You can also share files to NoteWorks from any other app. NoteWorks keeps its own copy and leaves the original alone.
-- **Inbox** is where new files arrive. **Sort** suggests a project or folder for each one, using its keywords, its name, and the files already in it. Nothing moves until you confirm.
-- **Hold a file** to select several, then share, move or delete them together. Hold a project or folder for its options.
-- **Search** covers file names and the text in notes. It does not read the text inside PDFs.
-- **Trash** keeps deleted items until you empty it.
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/home.png" width="240" alt="Home screen with the Inbox card and a list of projects"><br><b>Projects</b></td>
+    <td align="center"><img src="docs/screenshots/project.png" width="240" alt="Inside a project, with folders listed first and then files"><br><b>Inside a project</b></td>
+    <td align="center"><img src="docs/screenshots/sort.png" width="240" alt="Sort Inbox screen suggesting where each file goes"><br><b>Sort Inbox</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/pdf.png" width="240" alt="A PDF open in the built-in viewer"><br><b>PDF viewer</b></td>
+    <td align="center"><img src="docs/screenshots/note.png" width="240" alt="A note open in the editor"><br><b>Notes</b></td>
+    <td align="center"><img src="docs/screenshots/dark.png" width="240" alt="Home screen in dark mode"><br><b>Dark mode</b></td>
+  </tr>
+</table>
 
-**Uninstalling the app deletes its library.** Use the menu's "Export everything as zip" on the home screen to make a backup.
+## Features
 
-## Building it
+- **Projects.** Keep each subject together, with a description and its own folders, files and notes.
+- **Simple lists.** Folders first, then files, as in Windows Explorer.
+- **Sorting suggestions.** New files arrive in the Inbox. NoteWorks suggests a project or folder for each one, and nothing moves until you confirm.
+- **Built-in viewer.** Read PDFs and pictures without leaving the app. Pinch or double-tap to zoom.
+- **Notes.** Plain Markdown (`.md`) files that save as you type.
+- **Search.** Finds file names and the text inside notes.
+- **Share.** Send files to NoteWorks from any app, or share them out again.
+- **Select several.** Hold a file to select more, then share, move or delete them together.
+- **Trash and undo.** Deleted items can be restored until you empty the trash.
+- **Backup.** Export the whole library as a zip that keeps your folders.
+- **Modern look.** Material 3 with dark mode. On Android 12 and newer, colours follow your wallpaper.
 
-You need JDK 17 or newer, Gradle 8.13 or newer 8.x, and the Android SDK (platform 36). Put the SDK folder in `local.properties` as `sdk.dir`.
+## Install
 
-- `gradle :app:assembleRelease` builds `NoteWorks-v<version>-build<number>-release.apk` in `app/build/outputs/apk/release/`. Set the version and build number at the top of `app/build.gradle.kts`.
-- `gradle :core:test` tests the file handling without a phone.
+1. Download the latest `NoteWorks-v…-release.apk` from this repository's **Releases** page, or [build it yourself](#build-from-source).
+2. Open it on a phone with Android 9 or newer.
+3. If Android asks, allow installs from the app you opened it with.
 
-The APK is signed with this PC's debug key (`.android/debug.keystore` in your user folder). Keep that file: updates only install over the app if they are signed with the same key.
+New versions install over the old one and keep your files.
 
-## How it is laid out
+> [!WARNING]
+> Uninstalling NoteWorks deletes everything stored in it. To make a backup first, use **⋮ > Export everything as zip** on the home screen.
 
-- `core` holds file handling, trash, search and sorting. It is plain Kotlin with no Android code.
-- `app` holds the screens, made with Jetpack Compose and Material 3. PDFs are drawn by Android's built-in renderer.
+## How sorting works
+
+Open **Sort** on the Inbox card. NoteWorks compares each file's name with:
+
+1. the keywords you gave a project or folder, such as `invoice, receipt`
+2. the name of the project or folder
+3. the names of files already in it
+
+The best match is suggested with the reason. Tap **⋮** beside a file to change where it goes or leave it in the Inbox. To set keywords, open a project's **⋮** menu and choose **Keywords for sorting**.
+
+## Good to know
+
+- Search does not read the text inside PDFs.
+- Word, Excel and other file types can be stored, but they open in another app.
+- There is no sync between devices.
+
+## Build from source
+
+You need:
+
+- JDK 17 or newer
+- Gradle 8.13 or a newer 8.x version
+- Android SDK with platform 36
+
+Create `local.properties` in the project folder with the path to your SDK:
+
+```properties
+sdk.dir=C\:/Users/you/AppData/Local/Android/Sdk
+```
+
+Then run:
+
+```sh
+gradle :app:assembleRelease   # builds the APK
+gradle :core:test             # runs the tests, no phone needed
+```
+
+The APK is saved in `app/build/outputs/apk/release/`.
+
+### Releasing a new version
+
+Change these at the top of [`app/build.gradle.kts`](app/build.gradle.kts). The APK's file name follows them.
+
+```kotlin
+val appVersion = "1.1.0"
+val appBuild = 2        // raise by one for every release
+```
+
+Release builds are signed with the debug key of the computer that builds them. Updates only install over an existing copy signed with the same key, so back up `.android/debug.keystore` from your user folder and never commit it.
+
+## Project structure
+
+```text
+NoteWorks/
+├── app/     Android app: screens, theme, PDF viewer, sharing
+├── core/    File storage, trash, search and sorting, with tests
+└── docs/    Screenshots for this README
+```
+
+`core` is plain Kotlin with no Android code, so its tests run on any computer.
+
+## Built with
+
+- [Kotlin](https://kotlinlang.org)
+- [Jetpack Compose](https://developer.android.com/compose) and [Material 3](https://m3.material.io)
+- Android's own [`PdfRenderer`](https://developer.android.com/reference/android/graphics/pdf/PdfRenderer)
